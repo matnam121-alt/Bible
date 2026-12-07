@@ -45,7 +45,7 @@ dialog textarea{width:100%;box-sizing:border-box;font:inherit;margin:6px 0;paddi
 </div>
 <div class="pane">
   <div class="lab"><span>필기란 (Apple Pencil로 바로 쓰기)</span><button id="lv" style="padding:3px 10px;font-size:12px">실시간 ON</button></div>
-  <div class="ov" id="wrap"><div class="box" id="hl"></div><textarea class="box" id="inp" lang="ko" inputmode="text" enterkeyhint="enter" placeholder="여기에 Apple Pencil로 쓰세요" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea></div>
+  <div class="ov" id="wrap"><div class="box" id="hl"></div><textarea class="box" id="inp" lang="ko" inputmode="text" enterkeyhint="enter" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea></div>
   <div class="box" id="res" style="display:none"></div>
 </div>
 <div class="act"><button id="clr">지우기</button><button class="p" id="cmp">비교하기</button></div>
@@ -117,7 +117,8 @@ function show(){
   $('star').classList.toggle('on',S.favs.some(f=>same(f,S.cur)));
   reset();save();
 }
-function reset(){$('res').style.display='none';$('wrap').style.display='';$('inp').value='';$('hl').innerHTML='';$('cmp').textContent='비교하기'}
+function pre(){const {b,c,s,e}=S.cur,a=BIB[b]?.ch[c]||[],o=[];for(let v=s;v<=e;v++)if(a[v])o.push(c+'.'+v+' ');return o.join('\n')}
+function reset(){$('res').style.display='none';$('wrap').style.display='';$('inp').value=pre();liveUpd();$('cmp').textContent='비교하기'}
 
 $('bk').onchange=e=>{S.cur={b:+e.target.value,c:0,s:1,e:5};show()};
 $('ch').onchange=e=>{S.cur={...S.cur,c:+e.target.value,s:1,e:5};show()};
@@ -187,4 +188,4 @@ $('fl').onclick=()=>{favList();$('dF').showModal()};
 $('fc').onclick=()=>$('dF').close();
 
 BIB=DATA;show();
-</script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>caches.open('bm-v5')).then(c=>c.match('index.html')).then(r=>{if(r){const d=document.createElement('div');d.textContent='✓ 오프라인 준비됨';d.style.cssText='position:fixed;right:10px;bottom:70px;font-size:12px;background:#2e7d32;color:#fff;padding:4px 10px;border-radius:12px;z-index:9';document.body.appendChild(d);setTimeout(()=>d.remove(),4000)}}).catch(()=>{});</script></body></html>
+</script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>caches.open('bm-v6')).then(c=>c.match('index.html')).then(r=>{if(r){const d=document.createElement('div');d.textContent='✓ 오프라인 준비됨';d.style.cssText='position:fixed;right:10px;bottom:70px;font-size:12px;background:#2e7d32;color:#fff;padding:4px 10px;border-radius:12px;z-index:9';document.body.appendChild(d);setTimeout(()=>d.remove(),4000)}}).catch(()=>{});</script></body></html>
