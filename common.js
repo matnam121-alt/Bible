@@ -27,5 +27,5 @@ function autoSet(v){try{localStorage.setItem('bible_autorv',v?'1':'0')}catch(e){
 /* 1번(성경 전체 외우기)에서 고정한 기본 범위. 2번 테스트의 끝 범위도 여기에 맞춥니다. */
 const PIN0={b:65,c:1,s:1,e:8};
 function pinGet(){try{const r=localStorage.getItem('bm_pin');if(r)return JSON.parse(r)}catch(e){}return {...PIN0}}
-function pinSet(p){try{localStorage.setItem('bm_pin',JSON.stringify(p))}catch(e){}}
+function pinSet(p){try{localStorage.setItem('bm_pin',JSON.stringify({...p,t:Date.now()}))}catch(e){}}
 function pinReset(){try{localStorage.removeItem('bm_pin')}catch(e){}}
