@@ -19,7 +19,7 @@ a.m.hot{border-color:var(--ac)}
 </style></head><body><main>
 <h1>성경 암송</h1><p class="lead">어떤 방식으로 연습할까요?</p>
 <a class="m" href="memorize.html"><div class="n">1</div><div><div class="t">성경 전체 외우기</div>
-<div class="d">66권 어디든 골라 필기하듯 쓰고, 절마다 원본과 비교해요.</div><span class="tag">기본 설정 · 요한계시록 1:1~8 (고정 변경 가능)</span></div></a>
+<div class="d">66권 어디든 골라 필기하듯 쓰고, 절마다 원본과 비교해요.</div><span class="tag" id="pn"></span></div></a>
 <a class="m" href="quiz.html"><div class="n">2</div><div><div class="t">계시록 장,절 별 랜덤 테스트</div>
 <div class="d">장 또는 장·절 범위를 정하면 구절이 무작위로 나오고, 외운 내용을 입력해 채점해요.</div><span class="tag">요한계시록 1~22장</span></div></a>
 <a class="m" id="rv" href="review.html"><div class="n">3</div><div><div class="t">틀린 절 복습</div>
@@ -27,11 +27,12 @@ a.m.hot{border-color:var(--ac)}
 </main><div id="off">✓ 오프라인 준비됨</div>
 <script src="common.js"></script>
 <script>
-function wc(){const s=wstat(),t=document.getElementById('wc'),r=document.getElementById('rv');
+function wc(){const s=wstat(),t=$('#wc'),r=$('#rv');
   t.className='tag';r.classList.remove('hot');
-  if(s.n){t.textContent='복습할 절 '+s.n+'개'+(s.max>=2?' · 최다 '+s.max+'회 틀림':'');t.classList.add('due');r.classList.add('hot')}
+  if(s.open){t.textContent='복습할 절 '+s.open+'개'+(s.max>=2?' · 최다 '+s.max+'회 틀림':'');t.classList.add('due');r.classList.add('hot')}
   else t.textContent='복습할 절 없음'}
-wc();addEventListener('pageshow',wc);
+function pn(){const p=pinGet();$('#pn').textContent='고정 범위 · '+(p.n||'요한계시록')+' '+p.c+':'+p.s+(p.e>p.s?'~'+p.e:'')}
+wc();pn();addEventListener('pageshow',()=>{wc();pn()});
 if('serviceWorker' in navigator){const had=navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!sessionStorage.rl){sessionStorage.rl=1;location.reload()}})}
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>caches.match('memorize.html')).then(r=>{if(r){const d=document.getElementById('off');d.style.display='block';setTimeout(()=>d.remove(),4000)}}).catch(()=>{});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>caches.match('memorize.html')).then(r=>{if(r){const d=$('#off');d.style.display='block';setTimeout(()=>d.remove(),4000)}}).catch(()=>{});
 </script></body></html>
