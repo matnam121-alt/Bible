@@ -24,3 +24,8 @@ function wcnt(x){const o=wget()[wkey(x)];return o?o.cnt||1:0}   // 이번 주 �
 /* 비교/테스트 후 틀린 절이 있으면 자동으로 복습 화면으로 이동할지 (1·2번 공통 설정) */
 function autoGet(){try{return localStorage.getItem('bible_autorv')==='1'}catch(e){return false}}
 function autoSet(v){try{localStorage.setItem('bible_autorv',v?'1':'0')}catch(e){}}
+/* 1번(성경 전체 외우기)에서 고정한 기본 범위. 2번 테스트의 끝 범위도 여기에 맞춥니다. */
+const PIN0={b:65,c:1,s:1,e:8};
+function pinGet(){try{const r=localStorage.getItem('bm_pin');if(r)return JSON.parse(r)}catch(e){}return {...PIN0}}
+function pinSet(p){try{localStorage.setItem('bm_pin',JSON.stringify(p))}catch(e){}}
+function pinReset(){try{localStorage.removeItem('bm_pin')}catch(e){}}

@@ -52,6 +52,7 @@ textarea{width:100%;min-height:130px;padding:12px;resize:vertical;font-size:1.05
         <label class="pick vp"><select id="ev" aria-label="끝 절"></select><span>절 ▾</span></label>
       </div></div>
     <p class="sum" id="stat" role="status"></p>
+    <p class="hint" id="sync" hidden></p>
     <label class="chk"><input type="checkbox" id="auto"> 끝났을 때 틀린 절이 있으면 자동으로 복습으로 이동</label>
     <div class="btns"><button class="p" id="go">시작하기</button></div>
     <p class="hint" id="msg" role="status"></p>
@@ -92,9 +93,11 @@ const BASE={"1:1":"예수 그리스도의 계시라 이는 하나님이 그에�
 let mode='ch';   // ch: 장 단위, vs: 장·절 범위
 const T=BASE;
 function opts(sel,n,v){sel.innerHTML='';for(let i=1;i<=n;i++)sel.add(new Option(i,i));sel.value=v}
-function initSel(){
-  opts($('#sc'),22,1);opts($('#ec'),22,22);
-  opts($('#sv'),CV[0],1);opts($('#ev'),CV[21],CV[21]);
+function initSel(){   // 1번에서 고정한 범위(요한계시록)의 끝 장·절까지로 맞춤. 시작은 항상 1장 1절
+  const p=pinGet(),sync=p.b===65,c=sync?p.c:22,e=sync?Math.min(p.e,CV[c-1]):CV[21];
+  opts($('#sc'),22,1);opts($('#ec'),22,c);opts($('#sv'),CV[0],1);opts($('#ev'),CV[c-1],e);
+  $('#sync').hidden=!sync;
+  if(sync)$('#sync').textContent=`성경 전체 외우기의 고정 범위(요한계시록 ${c}장 ${e}절)에 맞춰 1장 1절 ~ ${c}장 ${e}절로 설정했어요. 아래에서 바꿀 수 있어요.`;
 }
 function fit(){
   const sc=+$('#sc').value,ec=+$('#ec').value;
