@@ -18,5 +18,5 @@ function wmark(x){const W=wget(),k=wkey(x),o=W[k];W[k]={...x,first:o?o.first:Dat
 function wdone(x){const W=wget(),k=wkey(x);if(W[k]){W[k].solved=true;W[k].p=100;wset(W)}}
 function wexp(x){return x.first+WEEK}
 function wstat(){const l=Object.values(wget()),o=l.filter(x=>!x.solved);
-  return {all:l.length,open:o.length,max:o.reduce((m,x)=>Math.max(m,x.cnt||1),0)}}
+  return {open:o.length,max:o.reduce((m,x)=>Math.max(m,x.cnt||1),0)}}
 function wdate(t){const d=new Date(t);return (d.getMonth()+1)+'/'+d.getDate()}
