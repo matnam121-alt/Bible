@@ -5,24 +5,32 @@
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#34479a"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="성경 암송"><title>성경 암송</title>
+<link rel="stylesheet" href="theme.css">
 <style>
-:root{--bg:#f4f5f8;--card:#fff;--ink:#1b2236;--mute:#6a7288;--line:#dde0ea;--ac:#34479a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media(prefers-color-scheme:dark){:root{--bg:#10131b;--card:#1a1f2c;--ink:#e8eaf2;--mute:#9199b0;--line:#2b3244;--ac:#8fa2ff}}
-*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;line-height:1.5}
 main{max-width:560px;margin:0 auto;padding:36px 18px 40px}
-h1{font-size:1.5rem;margin:0 0 6px}.lead{color:var(--mute);margin:0 0 24px}
-a.card{display:block;text-decoration:none;color:inherit;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:20px 18px;margin-bottom:14px}
-a.card:active,a.card:focus-visible{border-color:var(--ac);outline:none}
-.n{font-size:.8rem;color:var(--ac);font-weight:700;letter-spacing:.04em}
-.t{font-size:1.3rem;font-weight:700;margin:2px 0 6px}.d{color:var(--mute);font-size:.95rem}
-.tag{display:inline-block;margin-top:10px;font-size:.8rem;padding:3px 10px;border-radius:99px;background:var(--bg);border:1px solid var(--line);color:var(--mute)}
-#off{position:fixed;right:12px;bottom:12px;font-size:12px;background:#2e7d32;color:#fff;padding:4px 10px;border-radius:12px;display:none}
+h1{font-size:1.6rem;margin:0 0 6px}.lead{color:var(--mute);margin:0 0 24px}
+a.m{display:flex;gap:14px;align-items:flex-start;text-decoration:none;color:inherit;background:var(--card);border:2px solid var(--line);border-radius:var(--r);padding:18px;margin-bottom:14px}
+a.m:active,a.m:focus-visible{border-color:var(--ac)}
+a.m.hot{border-color:var(--ac)}
+.n{flex:none;width:34px;height:34px;border-radius:50%;background:var(--ac);color:var(--acink);display:grid;place-items:center;font-weight:700}
+.t{font-size:1.2rem;font-weight:700;margin:0 0 4px}.d{color:var(--mute);font-size:.95rem}
+.tag{display:inline-block;margin-top:10px}
+#off{position:fixed;right:12px;bottom:12px;font-size:12px;background:var(--ok);color:var(--bg);padding:4px 10px;border-radius:12px;display:none}
 </style></head><body><main>
 <h1>성경 암송</h1><p class="lead">어떤 방식으로 연습할까요?</p>
-<a class="card" href="memorize.html"><div class="n">1</div><div class="t">성경 전체 외우기</div>
-<div class="d">66권 어느 곳이든 골라 필기하듯 쓰고, 쓰는 즉시 원본과 비교해요.</div><span class="tag">기본 설정 · 요한계시록</span></a>
-<a class="card" href="quiz.html"><div class="n">2</div><div class="t">계시록 장절별 테스트</div>
-<div class="d">장 또는 장·절 범위를 정하면 구절이 무작위로 나오고, 외운 내용을 입력해 채점해요.</div><span class="tag">요한계시록 1~22장</span></a>
+<a class="m" href="memorize.html"><div class="n">1</div><div><div class="t">성경 전체 외우기</div>
+<div class="d">66권 어디든 골라 필기하듯 쓰고, 절마다 원본과 비교해요.</div><span class="tag">기본 설정 · 요한계시록</span></div></a>
+<a class="m" href="quiz.html"><div class="n">2</div><div><div class="t">계시록 장절별 랜덤 테스트</div>
+<div class="d">장 또는 장·절 범위를 정하면 구절이 무작위로 나오고, 외운 내용을 입력해 채점해요.</div><span class="tag">요한계시록 1~22장</span></div></a>
+<a class="m" id="rv" href="review.html"><div class="n">3</div><div><div class="t">틀린 절 복습</div>
+<div class="d">틀린 절을 일주일간 모아 다시 풀어요. 얼마나 자주 틀렸는지도 보여주고, 일주일이 지나면 목록이 비워져요.</div><span class="tag" id="wc">복습할 절 없음</span></div></a>
 </main><div id="off">✓ 오프라인 준비됨</div>
-<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>caches.open('bible-suite-v1')).then(c=>c.match('memorize.html')).then(r=>{if(r){const d=document.getElementById('off');d.style.display='block';setTimeout(()=>d.remove(),4000)}}).catch(()=>{});</script>
-</body></html>
+<script src="common.js"></script>
+<script>
+function wc(){const s=wstat(),t=document.getElementById('wc'),r=document.getElementById('rv');
+  t.className='tag';r.classList.remove('hot');
+  if(s.open){t.textContent='복습할 절 '+s.open+'개'+(s.max>=2?' · 최다 '+s.max+'회 틀림':'');t.classList.add('due');r.classList.add('hot')}
+  else t.textContent='복습할 절 없음'}
+wc();addEventListener('pageshow',wc);
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>caches.open('bible-suite-v4')).then(c=>c.match('memorize.html')).then(r=>{if(r){const d=document.getElementById('off');d.style.display='block';setTimeout(()=>d.remove(),4000)}}).catch(()=>{});
+</script></body></html>
