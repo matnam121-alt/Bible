@@ -33,5 +33,5 @@ function wc(){const s=wstat(),t=document.getElementById('wc'),r=document.getElem
   else t.textContent='복습할 절 없음'}
 wc();addEventListener('pageshow',wc);
 if('serviceWorker' in navigator){const had=navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!sessionStorage.rl){sessionStorage.rl=1;location.reload()}})}
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>caches.open('bible-suite-v8')).then(c=>c.match('memorize.html')).then(r=>{if(r){const d=document.getElementById('off');d.style.display='block';setTimeout(()=>d.remove(),4000)}}).catch(()=>{});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>caches.open('bible-suite-v9')).then(c=>c.match('memorize.html')).then(r=>{if(r){const d=document.getElementById('off');d.style.display='block';setTimeout(()=>d.remove(),4000)}}).catch(()=>{});
 </script></body></html>

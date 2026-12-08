@@ -20,3 +20,7 @@ function wexp(x){return x.first+WEEK}
 function wstat(){const l=Object.values(wget()),o=l.filter(x=>!x.solved);
   return {open:o.length,max:o.reduce((m,x)=>Math.max(m,x.cnt||1),0)}}
 function wdate(t){const d=new Date(t);return (d.getMonth()+1)+'/'+d.getDate()}
+function wcnt(x){const o=wget()[wkey(x)];return o?o.cnt||1:0}   // 이번 주 틀린 횟수(해결한 절도 기록이 남아 있으면 반환)
+/* 비교/테스트 후 틀린 절이 있으면 자동으로 복습 화면으로 이동할지 (1·2번 공통 설정) */
+function autoGet(){try{return localStorage.getItem('bible_autorv')==='1'}catch(e){return false}}
+function autoSet(v){try{localStorage.setItem('bible_autorv',v?'1':'0')}catch(e){}}
