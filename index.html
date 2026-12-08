@@ -29,9 +29,9 @@ a.m.hot{border-color:var(--ac)}
 <script>
 function wc(){const s=wstat(),t=document.getElementById('wc'),r=document.getElementById('rv');
   t.className='tag';r.classList.remove('hot');
-  if(s.open){t.textContent='복습할 절 '+s.open+'개'+(s.max>=2?' · 최다 '+s.max+'회 틀림':'');t.classList.add('due');r.classList.add('hot')}
+  if(s.n){t.textContent='복습할 절 '+s.n+'개'+(s.max>=2?' · 최다 '+s.max+'회 틀림':'');t.classList.add('due');r.classList.add('hot')}
   else t.textContent='복습할 절 없음'}
 wc();addEventListener('pageshow',wc);
 if('serviceWorker' in navigator){const had=navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!sessionStorage.rl){sessionStorage.rl=1;location.reload()}})}
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>caches.open('bible-suite-v12')).then(c=>c.match('memorize.html')).then(r=>{if(r){const d=document.getElementById('off');d.style.display='block';setTimeout(()=>d.remove(),4000)}}).catch(()=>{});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>caches.match('memorize.html')).then(r=>{if(r){const d=document.getElementById('off');d.style.display='block';setTimeout(()=>d.remove(),4000)}}).catch(()=>{});
 </script></body></html>

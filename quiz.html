@@ -205,7 +205,7 @@ function grade(reveal){
   const {mk,hit}=lcs(a,b);
   const perfect=!reveal&&a.length>0&&hit===a.length&&b.length===a.length,pct=perfect?100:Math.min(99,Math.round(hit/Math.max(a.length,b.length,1)*100));
   const [qc,qv]=cur.split(':'),rec={b:65,c:+qc,v:+qv},prev=wcnt(rec);let cnt=0;
-  if(perfect)wdone(rec);else{cnt=wmark({...rec,n:'요한계시록',p:reveal?0:pct,t:truth});wrongRun++}
+  if(perfect)wlast(rec,100);else{cnt=wmark({...rec,n:'요한계시록',p:reveal?0:pct,t:truth});wrongRun++}
   let k=0,html='';
   for(const ch of truth){
     if(/[\p{Script=Hangul}\p{Script=Latin}\p{N}]/u.test(ch)){html+=mk[k]?esc(ch):`<mark>${esc(ch)}</mark>`;k++}else html+=esc(ch);

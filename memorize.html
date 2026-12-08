@@ -204,7 +204,7 @@ $('cmp').onclick=()=>{
       oh.push(esc(v+' ')+paint(a[v],A,ma2));
     }
     const perf=st.filter(x=>x.perfect).length,avg0=Math.round(st.reduce((q,x)=>q+x.p,0)/Math.max(st.length,1)),avg=perf===st.length?100:Math.min(99,avg0);
-    st.forEach(x=>{if(!x.tried)return;const k={b,c,v:x.v};x.prev=wcnt(k);if(x.perfect)wdone(k);else x.cnt=wmark({b,n:BIB[b].n,c,v:x.v,p:x.p,t:a[x.v]})});
+    st.forEach(x=>{if(!x.tried)return;const k={b,c,v:x.v};x.prev=wcnt(k);if(x.perfect)wlast(k,100);else x.cnt=wmark({b,n:BIB[b].n,c,v:x.v,p:x.p,t:a[x.v]})});
     const tag=x=>x.miss?'미입력':x.perfect?(x.prev?`✓ (이번 주 ${x.prev}회 틀렸던 절)`:'✓'):`${x.p}%`+(x.cnt?` · 이번 주 ${x.cnt}회째`:'');
     const chips=st.map(x=>`<span class="${x.perfect?'ok':x.cnt>=3?'no hot':'no'}">${x.v}절 ${tag(x)}</span>`).join('');
     const nw=st.filter(x=>x.tried&&!x.perfect).length;

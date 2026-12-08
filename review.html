@@ -17,7 +17,6 @@ textarea{width:100%;min-height:130px;padding:12px;resize:vertical;font-size:1.05
 .big{font-size:1.15rem;font-weight:700;margin:0}
 .chips .n2{color:var(--gold);border-color:var(--gold);font-weight:700}
 .chips .n3{color:var(--bad);border-color:var(--bad);background:var(--badbg);font-weight:700}
-.chips .sv{opacity:.55;text-decoration:line-through}
 .rule{background:var(--bg);border-radius:12px;padding:10px 12px;font-size:.9rem;color:var(--mute);margin:12px 0 0}
 </style></head><body>
 <header class="top"><a class="home" href="index.html">‹ 메뉴</a><b class="ttl">틀린 절 복습</b></header>
@@ -27,7 +26,7 @@ textarea{width:100%;min-height:130px;padding:12px;resize:vertical;font-size:1.05
   <div class="chips" id="chips"></div>
   <div class="btns"><button class="p" id="go">복습 시작</button></div>
   <div class="btns"><button id="clear">목록 모두 지우기</button></div>
-  <p class="rule">틀린 절은 <b>처음 틀린 날부터 7일간</b> 유지되고, 그 뒤 자동으로 비워져요. 같은 절을 또 틀리면 횟수가 올라가요. 맞히면 ✓ 처리돼서 복습에서 빠지고 기록만 남아요.</p>
+  <p class="rule">틀린 절은 <b>처음 틀린 날부터 7일간</b> 유지되고, 그 뒤 자동으로 비워져요. 같은 절을 또 틀리면 횟수가 올라가요. 맞혀도 목록에서 빠지지 않고, 일주일 동안 계속 복습해요.</p>
 </div></section>
 
 <section id="quiz" hidden>
@@ -56,30 +55,30 @@ const lab=x=>`${x.n} ${x.c}:${x.v}`;
 const cls=n=>n>=3?'n3':n===2?'n2':'';
 function list(){return Object.values(wget()).sort((a,b)=>(b.cnt||1)-(a.cnt||1)||a.b-b.b||a.c-b.c||a.v-b.v)}
 function home(){
-  const l=list(),o=l.filter(x=>!x.solved);
-  $('#cnt').textContent=!l.length?'이번 주 틀린 절이 없어요 🎉':o.length?`복습할 절 ${o.length}개`:`모두 해결했어요 ✓ (이번 주 ${l.length}절)`;
-  $('#chips').innerHTML=l.map(x=>{const n=x.cnt||1;return `<span class="${x.solved?'sv':cls(n)}" title="${wdate(wexp(x))}에 비워져요">${n>=3&&!x.solved?'⚠ ':x.solved?'✓ ':''}${lab(x)} · ${n}회 틀림</span>`}).join('');
-  $('#go').textContent=`복습 시작 (${o.length}절)`;$('#go').disabled=!o.length;
+  const l=list();
+  $('#cnt').textContent=l.length?`복습할 절 ${l.length}개`:'이번 주 틀린 절이 없어요 🎉';
+  $('#chips').innerHTML=l.map(x=>{const n=x.cnt||1;return `<span class="${cls(n)}" title="${wdate(wexp(x))}에 비워져요">${n>=3?'⚠ ':''}${lab(x)} · ${n}회 틀림</span>`}).join('');
+  $('#go').textContent=`복습 시작 (${l.length}절)`;$('#go').disabled=!l.length;
   $('#clear').hidden=!l.length;
 }
 $('#clear').onclick=()=>{if(confirm('복습 목록을 모두 지울까요?')){wset({});home()}};
 
-let deck=[],i=0,solved=0,cur=null,answered=false;
+let deck=[],i=0,right=0,cur=null,answered=false;
 function shuffle(a){for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a}
-function start(){deck=shuffle(list().filter(x=>!x.solved)).sort((a,b)=>(b.cnt||1)-(a.cnt||1));i=0;solved=0;$('#setup').hidden=true;$('#quiz').hidden=false;['#kb','#check','#show','#skip'].forEach(s=>$(s).hidden=false);ask()}
+function start(){deck=shuffle(list()).sort((a,b)=>(b.cnt||1)-(a.cnt||1));i=0;right=0;$('#setup').hidden=true;$('#quiz').hidden=false;['#kb','#check','#show','#skip'].forEach(s=>$(s).hidden=false);ask()}
 $('#go').onclick=start;
 function ask(){
   if(i>=deck.length){finish();return}
   cur=deck[i];answered=false;
   $('#ref').textContent=lab(cur);{const n=cur.cnt||1;$('#last').textContent=`이번 주 ${n}회 틀림 · 지난번 일치율 ${cur.p}%`;$('#last').className='sub'+(n>=2?' bad':'')}
-  $('#prog').textContent=`${i+1} / ${deck.length} · 해결 ${solved}`;
+  $('#prog').textContent=`${i+1} / ${deck.length} · 맞힘 ${right}`;
   $('#ans').value='';$('#ans').disabled=false;$('#res').hidden=true;live();
   ['#check','#show','#skip'].forEach(s=>$(s).disabled=false);$('#ans').focus();
 }
 function finish(){
   cur=null;['#kb','#check','#show','#skip'].forEach(s=>$(s).hidden=true);$('#res').hidden=true;
   $('#ref').textContent='복습 끝!';$('#last').textContent='';
-  $('#prog').textContent=`${deck.length}절 중 ${solved}절 해결 · 남은 틀린 절 ${list().length}개`;
+  $('#prog').textContent=`${deck.length}절 중 ${right}절 맞힘 · 틀린 절은 일주일간 계속 목록에 남아요`;
 }
 const L=s=>[...s].filter(ch=>/[\p{Script=Hangul}\p{Script=Latin}\p{N}]/u.test(ch));
 const esc=s=>s.replace(/[&<>]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[m]));
@@ -112,7 +111,7 @@ function grade(reveal){
   for(const ch of truth){if(/[\p{Script=Hangul}\p{Script=Latin}\p{N}]/u.test(ch)){html+=mk[k]?esc(ch):`<mark>${esc(ch)}</mark>`;k++}else html+=esc(ch)}
   $('#corr').innerHTML=html;
   const sc=$('#score');
-  if(perfect){wdone(cur);solved++;sc.textContent='완벽해요! 복습 완료 ✓ (틀린 기록은 일주일간 남아요)';sc.className='score ok'}
+  if(perfect){wlast(cur,100);right++;sc.textContent='맞혔어요! ✓ 이 절은 일주일 동안 계속 복습 목록에 남아요';sc.className='score ok'}
   else{const n=wmark({b:cur.b,n:cur.n,c:cur.c,v:cur.v,t:cur.t,p:reveal?0:pct});sc.textContent=(reveal?'정답':`일치율 ${pct}%`)+` · 이번 주 ${n}회째 틀렸어요`;sc.className='score bad'}
   $('#res').hidden=false;$('#ans').disabled=true;['#check','#show','#skip'].forEach(s=>$(s).disabled=true);
   $('#next').textContent=i+1>=deck.length?'결과 보기':'다음 문제';$('#next').focus();
