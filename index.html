@@ -19,8 +19,8 @@ a.m.hot{border-color:var(--ac)}
 </style></head><body><main>
 <h1>성경 암송</h1><p class="lead">어떤 방식으로 연습할까요?</p>
 <a class="m" href="memorize.html"><div class="n">1</div><div><div class="t">성경 전체 외우기</div>
-<div class="d">66권 어디든 골라 필기하듯 쓰고, 절마다 원본과 비교해요.</div><span class="tag">기본 설정 · 요한계시록</span></div></a>
-<a class="m" href="quiz.html"><div class="n">2</div><div><div class="t">계시록 장, 절별 랜덤 테스트</div>
+<div class="d">66권 어디든 골라 필기하듯 쓰고, 절마다 원본과 비교해요.</div><span class="tag">기본 설정 · 요한계시록 1:1~8 (고정 변경 가능)</span></div></a>
+<a class="m" href="quiz.html"><div class="n">2</div><div><div class="t">계시록 장,절 별 랜덤 테스트</div>
 <div class="d">장 또는 장·절 범위를 정하면 구절이 무작위로 나오고, 외운 내용을 입력해 채점해요.</div><span class="tag">요한계시록 1~22장</span></div></a>
 <a class="m" id="rv" href="review.html"><div class="n">3</div><div><div class="t">틀린 절 복습</div>
 <div class="d">틀린 절을 일주일간 모아 다시 풀어요. 얼마나 자주 틀렸는지도 보여주고, 일주일이 지나면 목록이 비워져요.</div><span class="tag" id="wc">복습할 절 없음</span></div></a>
@@ -33,5 +33,5 @@ function wc(){const s=wstat(),t=document.getElementById('wc'),r=document.getElem
   else t.textContent='복습할 절 없음'}
 wc();addEventListener('pageshow',wc);
 if('serviceWorker' in navigator){const had=navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!sessionStorage.rl){sessionStorage.rl=1;location.reload()}})}
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>caches.open('bible-suite-v5')).then(c=>c.match('memorize.html')).then(r=>{if(r){const d=document.getElementById('off');d.style.display='block';setTimeout(()=>d.remove(),4000)}}).catch(()=>{});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>caches.open('bible-suite-v7')).then(c=>c.match('memorize.html')).then(r=>{if(r){const d=document.getElementById('off');d.style.display='block';setTimeout(()=>d.remove(),4000)}}).catch(()=>{});
 </script></body></html>

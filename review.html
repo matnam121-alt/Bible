@@ -81,7 +81,7 @@ function finish(){
   $('#ref').textContent='복습 끝!';$('#last').textContent='';
   $('#prog').textContent=`${deck.length}절 중 ${solved}절 해결 · 남은 틀린 절 ${list().length}개`;
 }
-const L=s=>[...s].filter(ch=>/[\p{L}\p{N}]/u.test(ch));
+const L=s=>[...s].filter(ch=>/[\p{Script=Hangul}\p{Script=Latin}\p{N}]/u.test(ch));
 const esc=s=>s.replace(/[&<>]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[m]));
 function lcs(a,b){
   const n=a.length,m=b.length,d=Array.from({length:n+1},()=>new Uint16Array(m+1));
@@ -97,7 +97,7 @@ function live(){
   let p=0;while(p<b.length&&p<a.length&&a[p]===b[p])p++;
   const wrong=p<b.length;let k=0,html='';
   for(const ch of v){
-    if(/[\p{L}\p{N}]/u.test(ch)){const c=k<p?'g':k===p&&wrong?'r':'d';html+=`<span class="${c}">${esc(ch)}</span>`;k++}else html+=esc(ch);
+    if(/[\p{Script=Hangul}\p{Script=Latin}\p{N}]/u.test(ch)){const c=k<p?'g':k===p&&wrong?'r':'d';html+=`<span class="${c}">${esc(ch)}</span>`;k++}else html+=esc(ch);
   }
   $('#live').innerHTML=html||'<span class="d">입력하면 여기서 바로 비교돼요.</span>';
   $('#livestat').textContent=wrong?`${p+1}번째 글자가 원본과 달라요. (${p}/${a.length}자까지 일치)`:`${p}/${a.length}자 일치${p===a.length&&b.length?' · 다 입력했어요!':''}`;
@@ -107,12 +107,12 @@ function grade(reveal){
   if(answered)return;answered=true;live();
   const truth=cur.t,a=L(truth),b=reveal?[]:L($('#ans').value);
   const {mk,hit}=lcs(a,b);
-  const pct=Math.round(hit/Math.max(a.length,b.length,1)*100);
+  const perfect=!reveal&&a.length>0&&hit===a.length&&b.length===a.length,pct=perfect?100:Math.min(99,Math.round(hit/Math.max(a.length,b.length,1)*100));
   let k=0,html='';
-  for(const ch of truth){if(/[\p{L}\p{N}]/u.test(ch)){html+=mk[k]?esc(ch):`<mark>${esc(ch)}</mark>`;k++}else html+=esc(ch)}
+  for(const ch of truth){if(/[\p{Script=Hangul}\p{Script=Latin}\p{N}]/u.test(ch)){html+=mk[k]?esc(ch):`<mark>${esc(ch)}</mark>`;k++}else html+=esc(ch)}
   $('#corr').innerHTML=html;
   const sc=$('#score');
-  if(!reveal&&pct===100){wdone(cur);solved++;sc.textContent='완벽해요! 복습 완료 ✓ (틀린 기록은 일주일간 남아요)';sc.className='score ok'}
+  if(perfect){wdone(cur);solved++;sc.textContent='완벽해요! 복습 완료 ✓ (틀린 기록은 일주일간 남아요)';sc.className='score ok'}
   else{const n=wmark({b:cur.b,n:cur.n,c:cur.c,v:cur.v,t:cur.t,p:reveal?0:pct});sc.textContent=(reveal?'정답':`일치율 ${pct}%`)+` · 이번 주 ${n}회째 틀렸어요`;sc.className='score bad'}
   $('#res').hidden=false;$('#ans').disabled=true;['#check','#show','#skip'].forEach(s=>$(s).disabled=true);
   $('#next').textContent=i+1>=deck.length?'결과 보기':'다음 문제';$('#next').focus();
