@@ -53,7 +53,7 @@ textarea{width:100%;min-height:130px;padding:12px;resize:vertical;font-size:1.05
       </div></div>
     <p class="sum" id="stat" role="status"></p>
     <p class="hint" id="sync" hidden></p>
-    <label class="chk"><input type="checkbox" id="auto"> 끝났을 때 틀린 절이 있으면 자동으로 복습으로 이동</label>
+    
     <div class="btns"><button class="p" id="go">시작하기</button></div>
     <p class="hint" id="msg" role="status"></p>
   </div>
@@ -79,7 +79,7 @@ textarea{width:100%;min-height:130px;padding:12px;resize:vertical;font-size:1.05
   <div class="card" id="res" hidden>
     <p class="score" id="score"></p>
     <p class="verse" id="corr"></p>
-    <div class="btns"><button class="p" id="next">다음 문제</button><button class="warn" id="rv" hidden>복습하기 ›</button></div>
+    <div class="btns"><button class="p" id="next">다음 문제</button></div>
   </div>
   <div class="btns"><button id="back">범위 다시 정하기</button></div>
 </section>
@@ -134,7 +134,7 @@ $('#mch').onclick=()=>{mode='ch';manual=true;modeUI()};
 $('#mvs').onclick=()=>{mode='vs';manual=true;modeUI()};
 
 // 퀴즈
-let deck=[],i=0,done=0,sum=0,wrongRun=0,goTimer=0,cur=null,answered=false;
+let deck=[],i=0,done=0,sum=0,wrongRun=0,cur=null,answered=false;
 function build(){
   const ch=mode==='ch';
   const sc=+$('#sc').value,ec=+$('#ec').value,sv=ch?1:+$('#sv').value,ev=ch?CV[ec-1]:+$('#ev').value;
@@ -167,8 +167,8 @@ function finish(){
   $('#kb').hidden=true;
   cur=null;live();$('#livechk').parentElement.hidden=true;
   $('#ref').textContent='모두 끝났어요';
-  $('#prog').textContent=`${deck.length}절 · 평균 ${done?Math.round(sum/done):0}%`+(wrongRun&&autoGet()?` · 틀린 ${wrongRun}절 — 잠시 후 복습으로 이동해요…`:'');
-  if(wrongRun&&autoGet())goTimer=setTimeout(()=>{location.href='review.html'},2000);
+  $('#prog').textContent=`${deck.length}절 · 평균 ${done?Math.round(sum/done):0}%`+(wrongRun?` · 틀린 ${wrongRun}절은 복습 목록에 담겼어요`:'');
+  
   $('#check').hidden=true;$('#show').hidden=true;$('#skip').hidden=true;
   $('#res').hidden=true;
 }
@@ -211,7 +211,7 @@ function grade(reveal){
     if(/[\p{Script=Hangul}\p{Script=Latin}\p{N}]/u.test(ch)){html+=mk[k]?esc(ch):`<mark>${esc(ch)}</mark>`;k++}else html+=esc(ch);
   }
   $('#corr').innerHTML=html;
-  $('#rv').hidden=perfect;if(!perfect)$('#rv').textContent=`틀린 ${wstat().open}절 복습하기 ›`;
+  
   const sc=$('#score');
   if(reveal){sc.textContent=`정답 · 이번 주 ${cnt}회째 틀렸어요`;sc.className='score bad'}
   else{done++;sum+=pct;sc.textContent=perfect?'완벽해요! 100%'+(prev?` (이번 주 ${prev}회 틀렸던 절)`:''):`일치율 ${pct}% · 이번 주 ${cnt}회째 틀렸어요`;sc.className='score '+(perfect?'ok':'bad')}
@@ -222,12 +222,9 @@ function grade(reveal){
 }
 $('#check').onclick=()=>{if(!$('#ans').value.trim()){$('#ans').focus();return}grade(false)};
 $('#show').onclick=()=>grade(true);
-$('#rv').onclick=()=>{location.href='review.html'};
-$('#auto').checked=autoGet();$('#auto').onchange=e=>autoSet(e.target.checked);
 $('#skip').onclick=()=>{i++;ask()};
 $('#next').onclick=()=>{i++;ask()};
 $('#back').onclick=()=>{
-  clearTimeout(goTimer);
   $('#quiz').hidden=true;$('#setup').hidden=false;
   ['#check','#show','#skip'].forEach(s=>$(s).hidden=false);$('#kb').hidden=false;
 };

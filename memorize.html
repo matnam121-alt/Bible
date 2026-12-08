@@ -43,7 +43,7 @@ dialog{border:1px solid var(--line);border-radius:14px;background:var(--card);co
 <header class="top"><a class="home" id="home" href="index.html">‹ 메뉴</a><b class="ttl">성경 전체 외우기</b></header>
 <div class="bar"><select id="bk"></select><select id="ch" style="flex:.6"></select></div>
 <div class="bar"><select id="vs"></select><span>~</span><select id="ve"></select><button id="star">★</button><button id="fl">즐겨찾기</button></div>
-<div class="bar pinbar"><label style="display:flex;gap:6px;align-items:center;font-size:14px"><input type="checkbox" id="pin"> 📌 이 범위를 기본값으로 고정</label><label style="display:flex;gap:6px;align-items:center;font-size:14px"><input type="checkbox" id="auto"> ↪ 비교 후 자동 복습 이동</label><span class="mu" id="pinx" style="margin-left:auto"></span></div>
+<div class="bar pinbar"><label style="display:flex;gap:6px;align-items:center;font-size:14px"><input type="checkbox" id="pin"> 📌 이 범위를 기본값으로 고정</label><span class="mu" id="pinx" style="margin-left:auto"></span></div>
 <div class="pane">
   <div class="lab"><span id="ref">원본 (개역한글)</span><button id="tg" style="padding:3px 10px;font-size:12px">원본 가리기</button></div>
   <div class="box" id="orig"></div>
@@ -53,7 +53,7 @@ dialog{border:1px solid var(--line);border-radius:14px;background:var(--card);co
   <div class="ov" id="wrap"><div class="box" id="hl"></div><textarea class="box" id="inp" lang="ko" inputmode="text" enterkeyhint="enter" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea></div>
   <div class="box" id="res" style="display:none"></div>
 </div>
-<div class="act"><button id="clr">지우기</button><button class="warn" id="rv" hidden>복습하기 ›</button><button class="p" id="cmp">비교하기</button></div>
+<div class="act"><button id="clr">지우기</button><button class="p" id="cmp">비교하기</button></div>
 
 <dialog id="dF"><b>즐겨찾기</b><div id="fls"></div><div style="text-align:right"><button id="fc">닫기</button></div></dialog>
 
@@ -128,7 +128,7 @@ function show(){
   reset();save();
 }
 function pre(){const {b,c,s,e}=S.cur,a=BIB[b]?.ch[c]||[],o=[];for(let v=s;v<=e;v++)if(a[v])o.push(c+'.'+v+' ');return o.join('\n')}
-function reset(){clearTimeout(goTimer);$('res').style.display='none';$('wrap').style.display='';$('rv').hidden=true;$('inp').value=pre();liveUpd();$('cmp').textContent='비교하기'}
+function reset(){$('res').style.display='none';$('wrap').style.display='';$('inp').value=pre();liveUpd();$('cmp').textContent='비교하기'}
 
 $('bk').onchange=e=>{S.cur={b:+e.target.value,c:0,s:1,e:5};show()};
 $('ch').onchange=e=>{S.cur={...S.cur,c:+e.target.value,s:1,e:5};show()};
@@ -136,9 +136,6 @@ $('vs').onchange=e=>{S.cur.s=+e.target.value;if(S.cur.e<S.cur.s)S.cur.e=S.cur.s;
 $('ve').onchange=e=>{S.cur.e=+e.target.value;if(S.cur.s>S.cur.e)S.cur.s=S.cur.e;show()};
 $('tg').onclick=()=>{const o=$('orig').classList.toggle('hide');$('tg').textContent=o?'원본 보기':'원본 가리기'};
 $('clr').onclick=reset;
-$('rv').onclick=()=>{location.href='review.html'};
-$('auto').checked=autoGet();
-$('auto').onchange=e=>{autoSet(e.target.checked);if(!e.target.checked)clearTimeout(goTimer)};
 function align(a,b){
   const n=a.length,m=b.length,w=n+1,d=new Uint16Array((m+1)*w);
   for(let j=0;j<=n;j++)d[j]=j;
@@ -173,7 +170,7 @@ function liveMask(u,B){
   });
   return ok;
 }
-let live=true,goTimer=0;
+let live=true;
 /* 입력칸에 세로 스크롤바가 생기면 글자 폭이 좁아져 줄 바꿈이 달라지므로, 하이라이트 층에도 같은 폭을 비워 둔다 */
 function syncW(){const t=$('inp');if(!t.offsetWidth)return;$('hl').style.paddingRight=(12+t.offsetWidth-t.clientWidth-2)+'px'}
 addEventListener('resize',()=>{syncW();liveUpd()});
@@ -211,10 +208,10 @@ $('cmp').onclick=()=>{
     const tag=x=>x.miss?'미입력':x.perfect?(x.prev?`✓ (이번 주 ${x.prev}회 틀렸던 절)`:'✓'):`${x.p}%`+(x.cnt?` · 이번 주 ${x.cnt}회째`:'');
     const chips=st.map(x=>`<span class="${x.perfect?'ok':x.cnt>=3?'no hot':'no'}">${x.v}절 ${tag(x)}</span>`).join('');
     const nw=st.filter(x=>x.tried&&!x.perfect).length;
-    $('rv').hidden=!nw;$('rv').textContent=`틀린 ${nw}절 복습하기 ›`;
-    clearTimeout(goTimer);const go=nw&&autoGet();if(go)goTimer=setTimeout(()=>{location.href='review.html'},2000);
+    
+    
     $('orig').innerHTML=oh.join('\n');$('orig').classList.remove('hide');$('tg').textContent='원본 가리기';
-    $('res').innerHTML=`<div class="sm"><b>${perf}/${st.length}절 완벽</b> · 평균 ${avg}%${nw?` · 틀린 ${nw}절은 복습 목록에 담겼어요`:''}</div>${go?`<div class="sm bad">잠시 후 복습으로 이동해요… (다시 쓰기를 누르면 취소)</div>`:''}<div class="vr">${chips}</div>`+paint(u,Bi,okU);
+    $('res').innerHTML=`<div class="sm"><b>${perf}/${st.length}절 완벽</b> · 평균 ${avg}%${nw?` · 틀린 ${nw}절은 복습 목록에 담겼어요`:''}</div><div class="vr">${chips}</div>`+paint(u,Bi,okU);
     $('wrap').style.display='none';$('res').style.display='';$('cmp').textContent='다시 쓰기';
     return;
   }
