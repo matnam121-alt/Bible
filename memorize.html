@@ -49,7 +49,7 @@ dialog{border:1px solid var(--line);border-radius:14px;background:var(--card);co
   <div class="box" id="orig"></div>
 </div>
 <div class="pane">
-  <div class="lab"><span>필기란 (Apple Pencil로 바로 쓰기)</span><button id="lv" style="padding:3px 10px;font-size:12px">실시간 ON</button></div>
+  <div class="lab"><span id="hint">필기란 (Apple Pencil로 바로 쓰기)</span><button id="lv" style="padding:3px 10px;font-size:12px">실시간 ON</button></div>
   <div class="ov" id="wrap"><div class="box" id="hl"></div><textarea class="box" id="inp" lang="ko" inputmode="text" enterkeyhint="enter" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea></div>
   <div class="box" id="res" style="display:none"></div>
 </div>
@@ -66,7 +66,6 @@ try{const r=localStorage.getItem('bm2');if(r)S.favs=JSON.parse(r).favs||[]}catch
 S.cur={...PIN};                                       /* 열 때마다 고정한 기본값으로 시작 */
 const save=()=>{try{localStorage.setItem('bm2',JSON.stringify({favs:S.favs}))}catch(e){}};
 const NOTE=/^\(\d+절에 포함되어 있음\)$/;      // 합쳐진 절의 안내 문구: 채점·입력 대상에서 제외
-const BIG=2e7;                              // 표 크기 상한(메모리 보호)
 
 /* 비교 */
 function items(s){const a=[];for(let i=0;i<s.length;i++){if(isKo(s[i]))a.push({c:s[i],i})}return a}
@@ -107,9 +106,9 @@ function build(){
   const vl=Array.from({length:L},(_,i)=>[i+1,(i+1)+'절']);
   opts($('#vs'),vl,s);opts($('#ve'),vl,e);
 }
-function passage(skipNote){
+function passage(){
   const {b,c,s,e}=S.cur,a=BIB[b]?.ch[c]||[],o=[];
-  for(let v=s;v<=e;v++)if(a[v]&&!(skipNote&&NOTE.test(a[v])))o.push(v+' '+a[v]);
+  for(let v=s;v<=e;v++)if(a[v])o.push(v+' '+a[v]);
   return o.join('\n');
 }
 const label=f=>`${BIB[f.b]?.n||'?'} ${f.c}:${f.s}${f.e>f.s?'-'+f.e:''}`;
@@ -126,8 +125,17 @@ function show(){
   $('#star').classList.toggle('on',S.favs.some(f=>same(f,S.cur)));pinUI();
   reset();save();
 }
-function pre(){const {b,c,s,e}=S.cur,a=BIB[b]?.ch[c]||[],o=[];for(let v=s;v<=e;v++)if(a[v]&&!NOTE.test(a[v]))o.push(c+'.'+v+' ');return o.join('\n')}
-function reset(){$('#res').style.display='none';$('#wrap').style.display='';$('#inp').value=pre();liveUpd();$('#cmp').textContent='비교하기'}
+/* 절 표시(1.1 …)는 지울 수 없다: 표시가 하나라도 깨지는 입력은 곧바로 되돌린다 */
+function wantMarks(){const {b,c,s,e}=S.cur,a=BIB[b]?.ch[c]||[],o=[];for(let v=s;v<=e;v++)if(a[v]&&!NOTE.test(a[v]))o.push(c+'.'+v);return o}
+const pre=()=>wantMarks().map(m=>m+' ').join('\n');
+const HINT0=$('#hint').textContent;let good='',sel=[0,0],hintT=0;
+function marksOK(u){const w=wantMarks(),g=[...u.matchAll(/^(\d+\.\d+) /gm)].map(m=>m[1]);return g.length===w.length&&g.every((x,i)=>x===w[i])}
+function guard(){
+  const t=$('#inp');if(marksOK(t.value)){good=t.value;return}
+  t.value=good;t.setSelectionRange(Math.min(sel[0],good.length),Math.min(sel[1],good.length));
+  $('#hint').textContent='절 표시(1.1 …)는 지울 수 없어요';clearTimeout(hintT);hintT=setTimeout(()=>{$('#hint').textContent=HINT0},1800);
+}
+function reset(){$('#res').style.display='none';$('#wrap').style.display='';$('#inp').value=pre();good=$('#inp').value;liveUpd();$('#cmp').textContent='비교하기'}
 
 $('#bk').onchange=e=>{S.cur={b:+e.target.value,c:0,s:1,e:5};show()};
 $('#ch').onchange=e=>{S.cur={...S.cur,c:+e.target.value,s:1,e:5};show()};
@@ -177,46 +185,38 @@ function liveUpd(ing){syncW();
   const u=$('#inp').value;
   if(!live||!u){$('#hl').innerHTML=esc(u)+'\n';return}
   const B=items(u);
-  let mb=liveMask(u,B);
-  if(!mb){const A=items(passage(true)).slice(0,Math.ceil(B.length*1.2)+8);mb=A.length*B.length>BIG?B.map(()=>true):align(A,B)}
+  const mb=liveMask(u,B)||B.map(()=>true);
   if(ing&&mb.length)mb[mb.length-1]=true;
   $('#hl').innerHTML=paint(u,B,mb)+'\n';
   $('#hl').scrollTop=$('#inp').scrollTop;
 }
-$('#inp').addEventListener('input',e=>liveUpd(e.isComposing));
-$('#inp').addEventListener('compositionend',()=>liveUpd());
+$('#inp').addEventListener('beforeinput',()=>{const t=$('#inp');sel=[t.selectionStart,t.selectionEnd]});
+$('#inp').addEventListener('input',e=>{if(!e.isComposing)guard();liveUpd(e.isComposing)});
+$('#inp').addEventListener('compositionend',()=>{guard();liveUpd()});
 $('#inp').addEventListener('scroll',()=>{$('#hl').scrollTop=$('#inp').scrollTop});
 $('#lv').onclick=()=>{live=!live;$('#lv').textContent=live?'실시간 ON':'실시간 OFF';liveUpd()};
 $('#cmp').onclick=()=>{
   if($('#res').style.display!=='none'){reset();return}
   const u=$('#inp').value,sg=analyze(u);
-  if(sg){
-    const {b,c,s,e}=S.cur,a=BIB[b].ch[c],Bi=items(u),okU=new Array(Bi.length).fill(true),st=[],oh=[];
-    for(let v=s;v<=e;v++){
-      if(!a[v]||NOTE.test(a[v]))continue;
-      const A=items(a[v]),x=sg.find(y=>y.v===v);
-      if(!x){st.push({v,miss:1,p:0,tried:0});oh.push(esc(v+' ')+paint(a[v],A,A.map(()=>false)));continue}
-      const idx=segIdx(Bi,x),Bs=idx.map(k=>Bi[k]),[ma2,mb2]=lcs(A,Bs);
-      idx.forEach((k,n)=>{okU[k]=mb2[n]});
-      const hit=ma2.filter(Boolean).length,perfect=A.length>0&&hit===A.length&&Bs.length===A.length;
-      st.push({v,perfect,tried:Bs.length?1:0,miss:Bs.length?0:1,p:perfect?100:Math.min(99,Math.round(hit/Math.max(A.length,Bs.length,1)*100))});
-      oh.push(esc(v+' ')+paint(a[v],A,ma2));
-    }
-    const perf=st.filter(x=>x.perfect).length,avg0=Math.round(st.reduce((q,x)=>q+x.p,0)/Math.max(st.length,1)),avg=perf===st.length?100:Math.min(99,avg0);
-    st.forEach(x=>{if(!x.tried)return;const k={b,c,v:x.v};x.prev=wcnt(k);if(x.perfect)wlast(k,100);else x.cnt=wmark({b,n:BIB[b].n,c,v:x.v,p:x.p,t:a[x.v]})});
-    const tag=x=>x.miss?'미입력':x.perfect?(x.prev?`✓ (이번 주 ${x.prev}회 틀렸던 절)`:'✓'):`${x.p}%`+(x.cnt?` · 이번 주 ${x.cnt}회째`:'');
-    const chips=st.map(x=>`<span class="${x.perfect?'ok':x.cnt>=3?'no hot':'no'}">${x.v}절 ${tag(x)}</span>`).join('');
-    const nw=st.filter(x=>x.tried&&!x.perfect).length;
-    $('#orig').innerHTML=oh.join('\n');$('#orig').classList.remove('hide');$('#tg').textContent='원본 가리기';
-    $('#res').innerHTML=`<div class="sm"><b>${perf}/${st.length}절 완벽</b> · 평균 ${avg}%${nw?` · 틀린 ${nw}절은 복습 목록에 담겼어요`:''}</div><div class="vr">${chips}</div>`+paint(u,Bi,okU);
-    $('#wrap').style.display='none';$('#res').style.display='';$('#cmp').textContent='다시 쓰기';
-    return;
+  if(!sg){$('#res').textContent='이 범위에는 채점할 절이 없어요. (합쳐진 절)';$('#wrap').style.display='none';$('#res').style.display='';$('#cmp').textContent='다시 쓰기';return}
+  const {b,c,s,e}=S.cur,a=BIB[b].ch[c],Bi=items(u),okU=new Array(Bi.length).fill(true),st=[],oh=[];
+  for(let v=s;v<=e;v++){
+    if(!a[v]||NOTE.test(a[v]))continue;
+    const A=items(a[v]),x=sg.find(y=>y.v===v);
+    if(!x)continue;
+    const idx=segIdx(Bi,x),Bs=idx.map(k=>Bi[k]),[ma2,mb2]=lcs(A,Bs);
+    idx.forEach((k,n)=>{okU[k]=mb2[n]});
+    const hit=ma2.filter(Boolean).length,perfect=A.length>0&&hit===A.length&&Bs.length===A.length;
+    st.push({v,perfect,tried:Bs.length?1:0,miss:Bs.length?0:1,p:perfect?100:Math.min(99,Math.round(hit/Math.max(A.length,Bs.length,1)*100))});
+    oh.push(esc(v+' ')+paint(a[v],A,ma2));
   }
-  const t=passage(true),A=items(t),B=items(u);
-  if(A.length*B.length>BIG){$('#res').textContent='절 표시(1.1 …)가 없으면 긴 범위는 비교할 수 없어요. 다시 쓰기를 눌러 표시를 다시 채워 주세요.';$('#wrap').style.display='none';$('#res').style.display='';$('#cmp').textContent='다시 쓰기';return}
-  const [ma,mb]=lcs(A,B);
-  $('#orig').innerHTML=paint(t,A,ma);$('#orig').classList.remove('hide');$('#tg').textContent='원본 가리기';
-  $('#res').innerHTML=paint(u,B,mb);
+  const perf=st.filter(x=>x.perfect).length,avg0=Math.round(st.reduce((q,x)=>q+x.p,0)/Math.max(st.length,1)),avg=perf===st.length?100:Math.min(99,avg0);
+  st.forEach(x=>{if(!x.tried)return;const k={b,c,v:x.v};x.prev=wcnt(k);if(x.perfect)wlast(k,100);else x.cnt=wmark({b,n:BIB[b].n,c,v:x.v,p:x.p,t:a[x.v]})});
+  const tag=x=>x.miss?'미입력':x.perfect?(x.prev?`✓ (이번 주 ${x.prev}회 틀렸던 절)`:'✓'):`${x.p}%`+(x.cnt?` · 이번 주 ${x.cnt}회째`:'');
+  const chips=st.map(x=>`<span class="${x.perfect?'ok':x.cnt>=3?'no hot':'no'}">${x.v}절 ${tag(x)}</span>`).join('');
+  const nw=st.filter(x=>x.tried&&!x.perfect).length;
+  $('#orig').innerHTML=oh.join('\n');$('#orig').classList.remove('hide');$('#tg').textContent='원본 가리기';
+  $('#res').innerHTML=`<div class="sm"><b>${perf}/${st.length}절 완벽</b> · 평균 ${avg}%${nw?` · 틀린 ${nw}절은 복습 목록에 담겼어요`:''}</div><div class="vr">${chips}</div>`+paint(u,Bi,okU);
   $('#wrap').style.display='none';$('#res').style.display='';$('#cmp').textContent='다시 쓰기';
 };
 
